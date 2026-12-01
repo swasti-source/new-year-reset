@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="New Year Reset: a 31-day December journaling challenge. One prompt a day, a shuffle deck by mood and time, and music to write to.">
+<title>New Year Reset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<style>
+/* Layout: one reading column. Today's prompt as a Peony page, then a shuffle deck with a guided 3-step session, then the how-to. */
+/* Display: Tan Twinkle (stand-in DM Serif Display until the font file is added). Body: Newsreader serif. */
+:root {
+  --bg: #fbf1f4;        /* pale peony paper */
+  --surface: #f4c9d6;   /* Peony */
+  --card: #fff8fa;
+  --ink: #3e2723;       /* Espresso */
+  --muted: #7a5c58;
+  --line: #e6c3cc;
+  --accent: #3e2723;
+  --on-accent: #f4c9d6;
+  --display: "Tan Twinkle", "TAN Twinkle", "DM Serif Display", Georgia, serif;
+  --body: "Newsreader", "Iowan Old Style", Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #2a1a17; --surface: #3e2723; --card: #34211e; --ink: #f4c9d6; --muted: #c9a3ac; --line: #523a35;
+    --accent: #f4c9d6; --on-accent: #3e2723; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #2a1a17; --surface: #3e2723; --card: #34211e; --ink: #f4c9d6; --muted: #c9a3ac; --line: #523a35;
+  --accent: #f4c9d6; --on-accent: #3e2723; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 130px;
+}
+.wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 64px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; line-height: 1.05; }
+p { margin: 0; }
+.eyebrow { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Masthead */
+header.mast { padding-top: 44px; display: flex; flex-direction: column; gap: 10px; text-align: center; align-items: center; }
+.mast h1 { font-size: clamp(44px, 9vw, 76px); letter-spacing: -.01em; }
+.mast h1 em { font-style: italic; }
+.mast p { color: var(--muted); font-size: 18px; max-width: 40ch; font-style: italic; }
+
+/* Today */
+.today { background: var(--surface); border-radius: 28px; padding: clamp(26px, 5vw, 52px); display: flex; flex-direction: column; gap: 22px; }
+.today .dayno { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.today .big { font-family: var(--display); font-size: 96px; line-height: .8; font-variant-numeric: tabular-nums; }
+.today h2 { font-size: clamp(32px, 5.6vw, 48px); }
+.deeper { border-left: 2px solid var(--ink); padding-left: 16px; font-style: italic; font-size: 20px; line-height: 1.4; }
+.deeper b { display: block; font-style: normal; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn { border: 1.5px solid var(--ink); background: transparent; padding: 10px 20px; border-radius: 999px; font-size: 16px; font-weight: 500; }
+.btn.solid { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.done { background: transparent; font-style: italic; }
+.btn:hover { transform: translateY(-1px); }
+
+.cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; }
+.cal button { aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); background: transparent; border-radius: 50%; font-size: 14px; font-variant-numeric: tabular-nums; padding: 0; max-width: 100%; }
+.cal button.done { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.cal button.is-today { border: 2px solid var(--ink); font-weight: 600; }
+.cal button.viewing { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.cal button:disabled { opacity: .35; cursor: not-allowed; }
+.stats { display: flex; gap: 24px; flex-wrap: wrap; font-size: 16px; color: var(--muted); }
+.stats strong { color: var(--ink); font-family: var(--display); font-size: 24px; font-weight: 400; font-variant-numeric: tabular-nums; }
+
+/* Sections */
+section > header { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+section h2 { font-size: clamp(32px, 5vw, 44px); }
+section > header p { color: var(--muted); max-width: 60ch; }
+.step { display: flex; flex-direction: column; gap: 12px; margin-bottom: 26px; }
+.step-label { font-size: 17px; font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 16px; font-size: 16px; }
+.chip small { color: var(--muted); margin-left: 6px; font-style: italic; font-size: 14px; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.chip[aria-pressed="true"] small { color: var(--on-accent); opacity: .75; }
+
+/* Drawn card + session */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: clamp(22px, 4vw, 40px); display: flex; flex-direction: column; gap: 20px; transform-origin: 50% 0; }
+.card.flip { animation: flip .5s ease; }
+@keyframes flip { 0% { transform: rotateX(70deg); opacity: .2; } 100% { transform: none; opacity: 1; } }
+.card .tag { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.card h3 { font-size: clamp(28px, 4.8vw, 38px); }
+.phases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.phases li { border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.phases li .ph { font-family: var(--display); font-size: 22px; line-height: 1.1; }
+.phases li .mins { font-size: 13px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+.phases li p { font-size: 15px; color: var(--muted); line-height: 1.45; }
+.phases li.active { background: var(--surface); border-color: var(--surface); }
+.phases li.active p { color: var(--ink); }
+.phases li.past { opacity: .5; }
+@media (max-width: 600px) { .phases { grid-template-columns: 1fr; } }
+.timer { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.timer .clock { font-family: var(--display); font-size: 44px; font-variant-numeric: tabular-nums; min-width: 3.2ch; }
+.timer .now { font-style: italic; color: var(--muted); flex: 1 1 180px; min-width: 0; }
+.bar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--ink); transition: width 1s linear; }
+
+/* Guide */
+.flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 40px; }
+.flow div { background: var(--surface); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.flow .n { font-family: var(--display); font-size: 48px; line-height: .9; }
+.flow h3 { font-size: 26px; }
+.flow p { font-size: 16px; line-height: 1.5; }
+@media (max-width: 640px) { .flow { grid-template-columns: 1fr; } }
+.tips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 36px; }
+.tips div { display: flex; flex-direction: column; gap: 6px; min-width: 0; border-top: 1px solid var(--line); padding-top: 14px; }
+.tips h3 { font-size: 23px; }
+.tips p { color: var(--muted); font-size: 16px; }
+@media (max-width: 560px) { .tips { grid-template-columns: 1fr; } }
+
+/* Music dock */
+.dock { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); z-index: 5;
+  padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.dock-in { max-width: 780px; margin: 0 auto; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.play { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; flex: none; }
+.dock .meta { flex: 1 1 150px; min-width: 0; font-size: 14px; line-height: 1.3; }
+.dock .meta strong { display: flex; align-items: center; gap: 6px; font-size: 16px; font-family: var(--display); font-weight: 400; }
+.dock .meta span.sub { color: var(--muted); font-style: italic; }
+.freqs { display: flex; gap: 4px; flex-wrap: wrap; }
+.freqs button { border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); background: transparent; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.freqs button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.src { display: flex; border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 999px; padding: 2px; }
+.src button { border: none; background: transparent; border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.src button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.skip { border: none; background: transparent; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; padding: 4px; }
+.yt-panel { position: fixed; z-index: 6; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  width: 260px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px rgba(62,39,35,.18); }
+.yt-frame { width: 100%; height: 200px; background: #000; }
+.yt-frame iframe, .yt-frame > div { width: 100%; height: 100%; border: 0; display: block; }
+.yt-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font-size: 13px; }
+.yt-bar a { color: var(--ink); }
+.yt-bar button { border: none; background: transparent; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) { .yt-panel { width: 210px; bottom: calc(132px + env(safe-area-inset-bottom, 0px)); } }
+.wave { display: inline-flex; gap: 2px; align-items: end; height: 14px; }
+.wave i { width: 2px; background: var(--ink); height: 4px; }
+.playing .wave i { animation: wv 1.2s ease-in-out infinite; }
+.playing .wave i:nth-child(2) { animation-delay: .2s } .playing .wave i:nth-child(3) { animation-delay: .4s } .playing .wave i:nth-child(4) { animation-delay: .6s }
+@keyframes wv { 50% { height: 14px; } }
+footer { color: var(--muted); font-size: 15px; text-align: center; font-style: italic; }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="mast">
+    <span class="eyebrow">A 31-day December journaling challenge</span>
+    <h1>New Year <em>Reset</em></h1>
+    <p>One prompt a day through December. Or draw your own, by mood and by minutes.</p>
+  </header>
+
+  <!-- Prompt of the day -->
+  <article class="today" aria-labelledby="todayPrompt">
+    <div class="dayno">
+      <span class="big" id="dayBig">1</span>
+      <span class="eyebrow" id="dayLabel">Prompt of the day · 1 December</span>
+    </div>
+    <h2 id="todayPrompt">…</h2>
+    <p class="deeper" id="todayDeeper"></p>
+    <div class="row">
+      <button class="btn solid" id="todaySession" type="button">Journal this prompt</button>
+      <button class="btn" id="markDone" type="button">I wrote today</button>
+    </div>
+    <div class="stats">
+      <span><strong id="statDone">0</strong> of 31 written</span>
+      <span><strong id="statStreak">0</strong> day streak</span>
+    </div>
+    <div>
+      <p class="eyebrow" style="margin-bottom:10px">The challenge · tap a day</p>
+      <div class="cal" id="cal" role="group" aria-label="31 days of December"></div>
+    </div>
+  </article>
+
+  <!-- How to journal -->
+  <section aria-labelledby="guideHead">
+    <header>
+      <span class="eyebrow">Before you start</span>
+      <h2 id="guideHead">How to journal a prompt</h2>
+      <p>Grab a notebook or your Notes app. You don't write here. Every prompt follows the same three steps.</p>
+    </header>
+    <div class="flow">
+      <div><span class="n">1</span><h3>Write the first answer</h3><p>Write down whatever comes to mind first. Don't edit it or make it sound good.</p></div>
+      <div><span class="n">2</span><h3>Sit with it for 5 minutes</h3><p>Put the pen down. Read your answer and let your mind follow it. Why that answer? Where does it lead?</p></div>
+      <div><span class="n">3</span><h3>Let it flow</h3><p>Pick the pen back up and write everything that came up. Don't stop to fix anything. Just keep going.</p></div>
+    </div>
+    <div class="tips">
+      <div><h3>One topic at a time</h3><p>Don't try to write about everything at once. Pick one thought, feeling or situation and stay with it.</p></div>
+      <div><h3>Name the feeling</h3><p>Happy, sad, scared, frustrated: put it into words. Then ask yourself why you feel that way.</p></div>
+      <div><h3>Write wherever feels good</h3><p>Your bed, a coffee shop, outside, your phone. Find the place that works for you.</p></div>
+      <div><h3>Don't force it</h3><p>Stuck? That's okay. Write about why it's hard to put into words. Put your phone on silent and give yourself the time.</p></div>
+    </div>
+  </section>
+
+  <!-- Draw a prompt -->
+  <section aria-labelledby="drawHead">
+    <header>
+      <span class="eyebrow">Want more?</span>
+      <h2 id="drawHead">Draw a prompt</h2>
+      <p>Choose how long you have and what's on your mind. We'll shuffle the deck and walk you through the three steps.</p>
+    </header>
+
+    <div class="step">
+      <p class="step-label">How much time do you have today?</p>
+      <div class="chips" id="timeChips"></div>
+    </div>
+    <div class="step">
+      <p class="step-label">What are you in the mood to write about?</p>
+      <div class="chips" id="topicChips"></div>
+    </div>
+    <div class="row" style="margin-bottom:24px">
+      <button class="btn solid" id="drawBtn" type="button">Shuffle &amp; draw</button>
+      <span class="eyebrow" id="drawCount"></span>
+    </div>
+
+    <div class="card" id="card" aria-live="polite">
+      <span class="tag" id="cardTag">Example draw · Self love · 20 minutes</span>
+      <h3 id="cardPrompt">What do the people who love you see in you that you don't?</h3>
+      <ol class="phases" id="phases"></ol>
+      <div>
+        <div class="timer">
+          <span class="clock" id="clock">5:00</span>
+          <span class="now" id="nowText">Press start when your notebook is open.</span>
+          <button class="btn solid" id="timerBtn" type="button">Start session</button>
+        </div>
+        <div class="bar"><i id="barFill"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Share your page on your stories and tag the day number. Turn the music on below while you write.</footer>
+</div>
+
+<!-- Music dock -->
+<div class="dock" id="dock">
+  <div class="dock-in">
+    <button class="play" id="playBtn" type="button" aria-label="Play background frequency">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path id="playIcon" d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>
+    </button>
+    <div class="meta">
+      <strong><span class="wave"><i></i><i></i><i></i><i></i></span><span id="freqName">Journaling playlist</span></strong>
+      <span class="sub" id="srcSub">Frequency music from YouTube</span>
+    </div>
+    <div class="src" role="group" aria-label="Music source">
+      <button type="button" id="srcPlaylist" aria-pressed="true">Playlist</button>
+      <button type="button" id="srcTones" aria-pressed="false">Tones</button>
+    </div>
+    <button class="skip" id="nextBtn" type="button" aria-label="Next track">Next ›</button>
+    <div class="freqs" id="freqs" hidden></div>
+  </div>
+</div>
+
+<!-- YouTube player (visible while the playlist is on) -->
+<div class="yt-panel" id="ytPanel" hidden>
+  <div class="yt-frame"><div id="yt"></div></div>
+  <div class="yt-bar">
+    <a id="playlistLink" href="#" target="_blank" rel="noopener">Open on YouTube ↗</a>
+    <button type="button" id="ytClose" aria-label="Stop music and close player">Close</button>
+  </div>
+</div>
+
+<script>
+// ---------- Config ----------
+const START = new Date(2026, 11, 1); // Day 1 = 1 December 2026
+const PLAYLIST_URL = "https://www.youtube.com/playlist?list=PLeZN0byo199nqHcU9IicTDcYHarl5MSia";
+document.getElementById("playlistLink").href = PLAYLIST_URL;
+
+// ---------- The 31-day challenge: [prompt, what to sit with] ----------
+const CHALLENGE = [
+  ["Name five things from 2026 you're grateful for.", "Pick one. When did you first realize it mattered?"],
+  ["What was the biggest lesson this year taught you?", "When did you learn it, and what did it cost you?"],
+  ["What surprised you most this year?", "What did it change about how you see things?"],
+  ["Describe two core memories from 2026.", "Where were you, who was there? Why did these stick?"],
+  ["Which moment of this year are you proudest of?", "Who did you want to tell first, and why them?"],
+  ["Compare your life now with what you hoped for in January.", "Where did you land closer than expected? Where further?"],
+  ["Describe this year in one word.", "Why that word, and what word would you have picked in June?"],
+  ["Who became important to you this year?", "What would you thank them for, if you said it out loud?"],
+  ["What did you finally let go of?", "How does the space it left feel now?"],
+  ["Which habit changed your year the most?", "Picture an ordinary day with it, and one without it."],
+  ["Which habits helped you this year, and which held you back?", "Which one would you keep, and which would you retire?"],
+  ["What took more energy than it deserved?", "What would you do differently if it showed up again?"],
+  ["What made you laugh the most this year?", "Who were you with? Why does that memory feel so good?"],
+  ["Where did you grow without noticing?", "What do you do easily now that was hard a year ago?"],
+  ["Which fear did you face anyway?", "What happened next, and what did it teach you?"],
+  ["How was your mental health this year, honestly?", "What helped most? What do you want to protect next year?"],
+  ["Rate this year from 1 to 10.", "What would have made it one point higher?"],
+  ["Which goals did you complete, and which did you quietly drop?", "Was dropping them a failure or a good decision?"],
+  ["What helped you on your hardest day?", "How could you give yourself that help on purpose next time?"],
+  ["Is there someone you need to forgive? It might be you.", "What would you say if forgiving them were easy?"],
+  ["What was your biggest obstacle this year?", "What did getting through it show you about yourself?"],
+  ["How did your life touch other people this year?", "Think of one person you helped. How did that feel?"],
+  ["What do you want to leave behind in 2026?", "What would you say to it if you were saying goodbye?"],
+  ["What do you want to carry into 2027?", "Why does it deserve to come with you?"],
+  ["What does this season mean to you now?", "How is that different from when you were a child?"],
+  ["What did your family, or chosen family, mean to you this year?", "Which moment with them do you want to remember exactly?"],
+  ["What do you want more of next year, and less of?", "What small change would make room for it?"],
+  ["Name three things you're excited about for 2027.", "Imagine one has happened. What does that day look like?"],
+  ["Who do you want to become?", "What would that person do this week that you aren't doing yet?"],
+  ["Choose a word or theme for 2027.", "Where will you put it so you see it every day?"],
+  ["Write a letter to yourself to open on 31 December 2027.", "What do you hope future you did, and didn't worry about?"]
+];
+
+// ---------- Prompt deck ----------
+const TOPICS = {
+  feelings: { name: "How I'm feeling", prompts: [
+    ["What are you feeling right now, in three words?", "Where do you feel each one in your body?"],
+    ["What's been sitting on your mind this week?", "If it could talk, what would it ask you for?"],
+    ["What made you happy today, even for a minute?", "How could you get a little more of that tomorrow?"],
+    ["What's been stressing you out lately?", "Which part can you change, and which part can't you?"],
+    ["When did you last feel completely at ease?", "What was around you? What wasn't?"],
+    ["Which emotion are you least comfortable showing?", "When did you learn to hide it?"],
+    ["What does rest actually look like for you?", "What has been getting in the way of it?"],
+    ["What makes you feel out of control?", "How do you usually react, and how would you like to?"]
+  ]},
+  selflove: { name: "Self love", prompts: [
+    ["What do the people who love you see in you that you don't?", "What if they're right?"],
+    ["What do you love most about yourself?", "When did you last let yourself feel proud of it?"],
+    ["What are you naturally good at?", "How could you use it more this month?"],
+    ["What compliment do you hear most often?", "Do you believe it? Why or why not?"],
+    ["What are your favourite ways to take care of yourself?", "Which one have you skipped lately?"],
+    ["What do you expect from others that you don't give yourself?", "How could you give it to yourself this week?"],
+    ["What would fully accepting yourself feel like?", "What's the first part of you you'd stop apologizing for?"],
+    ["Write yourself the kind words you wish you heard more.", "Who taught you that you deserve them, or that you don't?"]
+  ]},
+  relationships: { name: "Relationships", prompts: [
+    ["Who do you want to see more often?", "What has stopped you, and what's one easy way to fix it?"],
+    ["Who fills you up when you're around them?", "What is it about them, specifically?"],
+    ["Who drains your energy?", "What would change if you saw them less, or set a limit?"],
+    ["What are you most afraid to say to someone in your life?", "What would happen if you said it kindly?"],
+    ["How do you usually show up in relationships: give too much, pull away, or look for approval?", "Where did you learn to do that?"],
+    ["What patterns keep repeating in your relationships?", "What's the common thread, and what's your part in it?"],
+    ["Which boundary do you struggle to keep?", "What are you afraid will happen if you hold it?"],
+    ["How do you like to be loved?", "Do the people close to you know that?"]
+  ]},
+  growth: { name: "Personal growth", prompts: [
+    ["What have you been putting off that could change your life?", "What's the real reason you haven't started?"],
+    ["Which habit do you want to start?", "What could you change in your space or routine to make it easier?"],
+    ["Which habit have you struggled most to stop?", "What does it give you that you'd need to find elsewhere?"],
+    ["Do your current habits lead to your current goals?", "Which one habit would make the biggest difference?"],
+    ["What do you believe is possible for others but not for you?", "Where did that belief come from?"],
+    ["What story about yourself keeps you small or safe?", "Is it still true? What says otherwise?"],
+    ["What do you want to learn next?", "Why that, and why now?"],
+    ["What will you say no to this season?", "What will that 'no' make room for?"]
+  ]},
+  innerchild: { name: "Inner child", prompts: [
+    ["If you could sit next to your younger self, what would you say?", "What do you think they'd say back?"],
+    ["What did you need most as a child?", "How can you give that to yourself now?"],
+    ["What did you daydream about as a kid?", "Which of those dreams still lives in you?"],
+    ["How did you show love as a child?", "How was love shown to you?"],
+    ["What worries did you carry as a child that you still carry?", "Do they still belong to you?"],
+    ["If your younger self could see your life now, what would they feel?", "What would make them proudest?"],
+    ["How could you bring more play and softness into your days?", "What did play look like for you at seven?"],
+    ["What parts of yourself did you learn to make quieter?", "What would happen if you let one of them be loud again?"]
+  ]},
+  shadow: { name: "Shadow work", prompts: [
+    ["What parts of yourself do you hide from others?", "Why? Who taught you to hide them?"],
+    ["When do you feel most insecure?", "What does that moment say about how you see yourself?"],
+    ["What triggers you in other people?", "Is there something in you that it points to?"],
+    ["What do you secretly judge in others?", "Where do you do a version of that yourself?"],
+    ["Where in your life are you performing or pretending?", "What would the honest version look like?"],
+    ["What qualities do you envy in others?", "How might those qualities already live in you?"],
+    ["Where are you giving away your power out of fear or habit?", "What's one small way to take it back?"],
+    ["What part of yourself are you ready to bring back into the light?", "What would change if you did?"]
+  ]},
+  healing: { name: "Healing", prompts: [
+    ["Who do you need to forgive the most?", "What would forgiving them free up in you?"],
+    ["What do you need to forgive yourself for?", "What would you say to a friend who did the same thing?"],
+    ["What hurt are you still carrying around?", "What would it take to set it down, even a little?"],
+    ["What has resentment held you back from?", "What would you do with that energy instead?"],
+    ["Where have you been taking your anger out on others?", "What is the anger really about?"],
+    ["What helped you heal the last time things fell apart?", "Which of those things could you lean on now?"]
+  ]},
+  career: { name: "Career", prompts: [
+    ["What part of your work makes you lose track of time?", "How could you do more of it next month?"],
+    ["What did you accomplish at work this year that nobody saw?", "Give yourself the credit, in detail."],
+    ["Where do you want to be in your work a year from now?", "What's one move this month that points that way?"],
+    ["What drains you at work?", "Is it the task, the people, or the way it's set up?"],
+    ["What skill would change everything if you got good at it?", "What's stopping you from starting this week?"],
+    ["What does success look like, in your own words?", "Whose definition have you been borrowing?"]
+  ]},
+  money: { name: "Money", prompts: [
+    ["How do you feel when you check your bank balance?", "Where do you think that feeling started?"],
+    ["What did money teach you growing up?", "Which of those lessons do you want to keep?"],
+    ["If you didn't have to worry about money, how would you spend your days?", "Which part of that could you bring in now?"],
+    ["What would 'enough' money look like for you?", "Picture a normal month at 'enough'."],
+    ["Where does your money go that doesn't match your values?", "What would you redirect it to?"],
+    ["What are you afraid of when it comes to money?", "If that fear came true, would you be okay?"]
+  ]},
+  future: { name: "The future", prompts: [
+    ["How would you describe your ideal lifestyle?", "Picture one ordinary Tuesday in that life."],
+    ["If you accomplished only one thing next year, what would make you proud?", "Why that one?"],
+    ["What would you need to believe to create the life of your dreams?", "What do you believe right now instead?"],
+    ["What scares you about the year ahead?", "What would you tell a friend with the same fear?"],
+    ["What excites you most about the year ahead?", "How can you make sure it actually happens?"],
+    ["What would future you thank you for starting today?", "How small could the first step be?"]
+  ]}
+};
+// Every session: write → sit 5 min → flow
+const TIMES = {
+  10: { label: "10 min", sub: "Quick", phases: [2, 5, 3] },
+  20: { label: "20 min", sub: "Steady", phases: [5, 5, 10] },
+  30: { label: "30 min", sub: "Deep dive", phases: [5, 5, 20] }
+};
+const PHASE_TEXT = [
+  ["Write the first answer", () => "Write whatever comes to mind first. Don't edit."],
+  ["Sit with it", d => "Pen down. Let your mind follow it: " + d],
+  ["Let it flow", () => "Write everything that came up. Keep the pen moving."]
+];
+
+// ---------- Storage (safe) ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const $ = id => document.getElementById(id);
+
+// ---------- Today & calendar ----------
+const now = new Date();
+const diff = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - START) / 86400000) + 1;
+const TODAY = Math.min(31, Math.max(1, diff));
+let viewing = TODAY;
+let done = new Set(store.get("t31-done", []));
+
+function renderDay() {
+  const [p, d] = CHALLENGE[viewing - 1];
+  $("dayBig").textContent = viewing;
+  $("dayLabel").textContent = (viewing === TODAY ? "Prompt of the day · " : "Day " + viewing + " · ") + viewing + " December";
+  $("todayPrompt").textContent = p;
+  $("todayDeeper").innerHTML = "<b>Sit with this for 5 minutes</b>";
+  $("todayDeeper").append(d);
+  const isDone = done.has(viewing);
+  $("markDone").textContent = isDone ? "Written ✓" : "I wrote day " + viewing;
+  $("markDone").className = "btn" + (isDone ? " done" : "");
+  renderCal(); renderStats();
+}
+function renderCal() {
+  const cal = $("cal"); cal.innerHTML = "";
+  for (let i = 1; i <= 31; i++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = i;
+    if (done.has(i)) b.classList.add("done");
+    if (i === TODAY) b.classList.add("is-today");
+    if (i === viewing) b.classList.add("viewing");
+    if (i > TODAY) { b.disabled = true; b.title = "Unlocks " + i + " December"; }
+    b.setAttribute("aria-label", "Day " + i + (done.has(i) ? ", written" : "") + (i > TODAY ? ", locked" : ""));
+    b.onclick = () => { viewing = i; renderDay(); };
+    cal.appendChild(b);
+  }
+}
+function renderStats() {
+  $("statDone").textContent = done.size;
+  let s = 0, d = TODAY;
+  if (!done.has(d)) d--;
+  while (d >= 1 && done.has(d)) { s++; d--; }
+  $("statStreak").textContent = s;
+}
+$("markDone").onclick = () => {
+  done.has(viewing) ? done.delete(viewing) : done.add(viewing);
+  store.set("t31-done", [...done]); renderDay();
+};
+$("todaySession").onclick = () => {
+  const [p, d] = CHALLENGE[viewing - 1];
+  loadCard("Day " + viewing + " of 31", p, d, true);
+  $("card").scrollIntoView({ behavior: "smooth", block: "center" });
+};
+
+// ---------- Chips ----------
+let time = store.get("t31-time2", 20), topic = store.get("t31-topic2", "selflove");
+if (!TIMES[time]) time = 20;
+if (topic !== "any" && !TOPICS[topic]) topic = "any";
+function chips(el, items, current, onPick) {
+  el.innerHTML = "";
+  items.forEach(([key, label, sub]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip";
+    b.setAttribute("aria-pressed", String(key == current));
+    b.textContent = label;
+    if (sub) { const s = document.createElement("small"); s.textContent = sub; b.appendChild(s); }
+    b.onclick = () => onPick(key);
+    el.appendChild(b);
+  });
+}
+function renderChips() {
+  chips($("timeChips"), Object.entries(TIMES).map(([k, t]) => [k, t.label, t.sub]), time, k => { time = +k; store.set("t31-time2", time); renderChips(); renderPhases(); });
+  chips($("topicChips"), [...Object.entries(TOPICS).map(([k, t]) => [k, t.name]), ["any", "Surprise me"]], topic, k => { topic = k; store.set("t31-topic2", topic); renderChips(); });
+}
+
+// ---------- Card ----------
+let current = { deeper: "What do you notice when you imagine they're right?" };
+let lastPrompt = null, draws = 0;
+function renderPhases(activeIdx = -1) {
+  const el = $("phases"); el.innerHTML = "";
+  TIMES[time].phases.forEach((m, i) => {
+    const li = document.createElement("li");
+    if (i === activeIdx) li.className = "active"; else if (activeIdx > i) li.className = "past";
+    const a = document.createElement("span"); a.className = "mins"; a.textContent = "Step " + (i + 1) + " · " + m + " min";
+    const b = document.createElement("span"); b.className = "ph"; b.textContent = PHASE_TEXT[i][0];
+    const c = document.createElement("p"); c.textContent = PHASE_TEXT[i][1](current.deeper);
+    li.append(a, b, c); el.appendChild(li);
+  });
+  if (activeIdx < 0) resetSession();
+}
+function loadCard(tag, p, d, animate) {
+  current = { deeper: d };
+  $("cardTag").textContent = tag + " · " + TIMES[time].label;
+  $("cardPrompt").textContent = p;
+  renderPhases();
+  if (animate) { const c = $("card"); c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip"); }
+}
+$("drawBtn").onclick = () => {
+  const keys = topic === "any" ? Object.keys(TOPICS) : [topic];
+  const pool = keys.flatMap(k => TOPICS[k].prompts.map(p => [k, ...p])).filter(p => p[1] !== lastPrompt);
+  const [k, p, d] = pool[Math.floor(Math.random() * pool.length)];
+  lastPrompt = p;
+  loadCard(TOPICS[k].name, p, d, true);
+  draws++; $("drawCount").textContent = draws + (draws === 1 ? " draw" : " draws") + " today";
+};
+
+// ---------- Guided session timer ----------
+let phase = -1, left = 0, total = 0, tick = null;
+function fmt(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function paint() { $("clock").textContent = fmt(left); $("barFill").style.width = total ? (100 * (1 - left / total)) + "%" : "0"; }
+function resetSession() {
+  clearInterval(tick); tick = null; phase = -1;
+  total = 0; left = TIMES[time].phases[0] * 60; paint();
+  $("timerBtn").textContent = "Start session";
+  $("nowText").textContent = "Press start when your notebook is open.";
+}
+function enterPhase(i) {
+  phase = i; total = left = TIMES[time].phases[i] * 60;
+  renderPhases(i);
+  $("nowText").textContent = "Step " + (i + 1) + ": " + PHASE_TEXT[i][0].toLowerCase() + ".";
+  paint(); run();
+}
+function run() {
+  clearInterval(tick); $("timerBtn").textContent = "Pause";
+  tick = setInterval(() => {
+    left--; paint();
+    if (left <= 0) {
+      clearInterval(tick); tick = null; chime();
+      if (phase < 2) enterPhase(phase + 1);
+      else { renderPhases(3); $("nowText").textContent = "Done. Read back what you wrote and underline one line."; $("timerBtn").textContent = "Start again"; phase = -2; }
+    }
+  }, 1000);
+}
+$("timerBtn").onclick = () => {
+  if (tick) { clearInterval(tick); tick = null; $("timerBtn").textContent = "Resume"; return; }
+  if (phase < 0) enterPhase(0); else run();
+};
+
+// ---------- Music: YouTube playlist (default) or in-browser tones ----------
+const PLAYLIST_ID = new URL(PLAYLIST_URL).searchParams.get("list");
+const FREQS = [[396, "Release"], [432, "Calm"], [528, "Clarity"], [639, "Connection"]];
+let freq = store.get("t31-freq", 528), ctx = null, nodes = null;
+if (!FREQS.some(f => f[0] === freq)) freq = 528;
+let mode = store.get("t31-mode", "playlist");
+if (mode !== "tones") mode = "playlist";
+let yt = null, ytReady = false, ytPlaying = false, ytLoading = false;
+
+function setPlayingUI(on) {
+  $("dock").classList.toggle("playing", on);
+  $("playIcon").setAttribute("d", on ? "M3 1.5h3v11H3zM8 1.5h3v11H8z" : "M3 1.5v11l9-5.5z");
+  $("playBtn").setAttribute("aria-label", on ? "Pause music" : "Play music");
+}
+function renderMode() {
+  $("srcPlaylist").setAttribute("aria-pressed", String(mode === "playlist"));
+  $("srcTones").setAttribute("aria-pressed", String(mode === "tones"));
+  $("freqs").hidden = mode !== "tones";
+  $("nextBtn").hidden = mode !== "playlist";
+  if (mode === "playlist") { $("freqName").textContent = "Journaling playlist"; $("srcSub").textContent = "Frequency music from YouTube"; }
+  else { $("freqName").textContent = freq + " Hz · " + FREQS.find(x => x[0] === freq)[1]; $("srcSub").textContent = "Soft tone, made in your browser"; }
+}
+function renderFreqs() {
+  const el = $("freqs"); el.innerHTML = "";
+  FREQS.forEach(([f, n]) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = f;
+    b.setAttribute("aria-pressed", String(f === freq)); b.setAttribute("aria-label", f + " hertz, " + n);
+    b.onclick = () => { freq = f; store.set("t31-freq", f); renderFreqs(); renderMode(); if (nodes) { stopTones(); playTones(); } };
+    el.appendChild(b);
+  });
+}
+
+// YouTube
+function loadYT() {
+  if (ytLoading) return; ytLoading = true;
+  window.onYouTubeIframeAPIReady = () => {
+    yt = new YT.Player("yt", {
+      host: "https://www.youtube-nocookie.com",
+      playerVars: { listType: "playlist", list: PLAYLIST_ID, autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+      events: {
+        onReady: e => { ytReady = true; e.target.playVideo(); },
+        onStateChange: e => { ytPlaying = e.data === 1 || e.data === 3; if (mode === "playlist") setPlayingUI(ytPlaying); }
+      }
+    });
+  };
+  const tag = document.createElement("script"); tag.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(tag);
+}
+function playPlaylist() {
+  $("ytPanel").hidden = false;
+  if (!ytLoading) { loadYT(); setPlayingUI(true); return; }
+  if (ytReady) yt.playVideo();
+}
+function pausePlaylist() { if (ytReady) yt.pauseVideo(); setPlayingUI(false); }
+$("nextBtn").onclick = () => { if (ytReady) yt.nextVideo(); else playPlaylist(); };
+$("ytClose").onclick = () => { pausePlaylist(); $("ytPanel").hidden = true; };
+
+// Tones
+function playTones() {
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  ctx.resume();
+  const master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+  master.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 3);
+  const lfo = ctx.createOscillator(), lfoG = ctx.createGain(); lfo.frequency.value = 0.08; lfoG.gain.value = 0.05; lfo.connect(lfoG); lfoG.connect(master.gain); lfo.start();
+  const voices = [[freq / 2, 0.5], [freq, 0.35], [freq * 1.5, 0.08], [freq / 2 + 4, 0.25]].map(([f, g]) => {
+    const o = ctx.createOscillator(), gn = ctx.createGain(); o.type = "sine"; o.frequency.value = f; gn.gain.value = g; o.connect(gn); gn.connect(master); o.start(); return o;
+  });
+  nodes = { master, voices: [...voices, lfo] };
+  setPlayingUI(true);
+}
+function stopTones() {
+  if (!nodes) return;
+  const { master, voices } = nodes; nodes = null;
+  master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
+  master.gain.linearRampToValueAtTime(0, ctx.currentTime + 1);
+  setTimeout(() => voices.forEach(v => v.stop()), 1100);
+  setPlayingUI(false);
+}
+
+// Controls
+function isPlaying() { return mode === "playlist" ? ytPlaying || (ytLoading && !ytReady && !$("ytPanel").hidden) : !!nodes; }
+$("playBtn").onclick = () => {
+  if (mode === "playlist") isPlaying() ? pausePlaylist() : playPlaylist();
+  else nodes ? stopTones() : playTones();
+};
+function setMode(m) {
+  if (m === mode) return;
+  const wasPlaying = isPlaying();
+  if (mode === "playlist") { pausePlaylist(); $("ytPanel").hidden = true; } else stopTones();
+  mode = m; store.set("t31-mode", m); renderMode();
+  if (wasPlaying) (m === "playlist" ? playPlaylist : playTones)();
+}
+$("srcPlaylist").onclick = () => setMode("playlist");
+$("srcTones").onclick = () => setMode("tones");
+function chime() {
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    [660, 990].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); const t = ctx.currentTime + i * .25; o.frequency.value = f; g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.5); o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 1.6); });
+  } catch (e) {}
+}
+
+// ---------- Init ----------
+renderDay(); renderChips(); renderFreqs(); renderMode(); renderPhases();
+</script>
+
+</body>
+</html>
